@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AWS Multi-Region Dashboard</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #edf2f7;
+            text-align: center;
+            padding: 30px;
+        }
+        .container {
+            background: white;
+            max-width: 750px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 15px;
+        }
+        .region {
+            background: #e5f5e9;
+            padding: 20px;
+            margin: 15px;
+            border-radius: 10px;
+        }
+        button {
+            padding: 12px 18px;
+            margin: 8px;
+            border: none;
+            border-radius: 6px;
+            background: #1769aa;
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>AWS Multi-Region Deployment</h1>
+    <h3>Region Health Monitoring Dashboard</h3>
+
+    <div class="region">
+        <h2>Mumbai Region</h2>
+        <p>Status: <span id="mumbai">Checking...</span></p>
+        <p>Primary Region</p>
+    </div>
+
+    <div class="region">
+        <h2>Singapore Region</h2>
+        <p>Status: <span id="singapore">Checking...</span></p>
+        <p>Secondary Region</p>
+    </div>
+
+    <h2>Active Region: {{ active_region }}</h2>
+    <h3>Replication: {{ replication_status }}</h3>
+    <p>{{ message }}</p>
+
+    <form action="/failover" method="POST">
+        <button type="submit">Simulate Mumbai Failure</button>
+    </form>
+
+    <form action="/restore" method="POST">
+        <button type="submit">Restore Mumbai</button>
+    </form>
+
+    <form action="/replicate" method="POST">
+        <button type="submit">Replicate Database</button>
+    </form>
+</div>
+
+<script>
+async function checkHealth() {
+    try {
+        const response = await fetch("/health");
+        const data = await response.json();
+        document.getElementById("mumbai").textContent = data.Mumbai;
+        document.getElementById("singapore").textContent = data.Singapore;
+    } catch (error) {
+        console.log(error);
+    }
+}
+checkHealth();
+setInterval(checkHealth, 5000);
+</script>
+</body>
+</html>
